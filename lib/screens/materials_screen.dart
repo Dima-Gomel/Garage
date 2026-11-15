@@ -23,57 +23,59 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
   int get projectId => widget.projectId;
 
   Future<void> _openMaterialSheet({MaterialItem? material}) async {
-  final repo = context.read<MaterialRepository>();   // ← до await
+    final repo = context.read<MaterialRepository>(); // ← до await
 
-  final result = await showModalBottomSheet<_MaterialSheetResult>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: AppTheme.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
-    builder: (context) => _MaterialSheet(existing: material),
-  );
-
-  if (result == null) return;
-
-  try {
-    if (result.action == _MaterialSheetAction.delete) {
-      await repo.deleteMaterial(int.parse(material!.id));   // ← repo
-      return;
-    }
-
-    if (material == null) {
-      await repo.createMaterial(                                 // ← repo
-        projectId: projectId,
-        name: result.name,
-        quantity: result.quantity,
-        unit: result.unit,
-        price: result.price,
-        status: result.status,
-        notes: result.notes,
-      );
-    } else {
-      await repo.updateMaterial(                                 // ← repo
-        id: int.parse(material.id),
-        name: result.name,
-        quantity: result.quantity,
-        unit: result.unit,
-        price: result.price,
-        status: result.status,
-        notes: result.notes,
-      );
-    }
-  } catch (e) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Не удалось сохранить: $e'),
-        backgroundColor: Colors.red.shade800,
+    final result = await showModalBottomSheet<_MaterialSheetResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
+      builder: (context) => _MaterialSheet(existing: material),
     );
+
+    if (result == null) return;
+
+    try {
+      if (result.action == _MaterialSheetAction.delete) {
+        await repo.deleteMaterial(int.parse(material!.id)); // ← repo
+        return;
+      }
+
+      if (material == null) {
+        await repo.createMaterial(
+          // ← repo
+          projectId: projectId,
+          name: result.name,
+          quantity: result.quantity,
+          unit: result.unit,
+          price: result.price,
+          status: result.status,
+          notes: result.notes,
+        );
+      } else {
+        await repo.updateMaterial(
+          // ← repo
+          id: int.parse(material.id),
+          name: result.name,
+          quantity: result.quantity,
+          unit: result.unit,
+          price: result.price,
+          status: result.status,
+          notes: result.notes,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Не удалось сохранить: $e'),
+          backgroundColor: Colors.red.shade800,
+        ),
+      );
+    }
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -354,7 +356,7 @@ class _MaterialSheetState extends State<_MaterialSheet> {
                 ),
                 decoration: const InputDecoration(
                   labelText: 'Цена за единицу (опционально)',
-                  suffixText: '₽',
+                  suffixText: 'Br',
                 ),
                 style: const TextStyle(color: AppTheme.textPrimary),
               ),
@@ -514,7 +516,7 @@ class _MaterialCard extends StatelessWidget {
     if (price == null) return base;
     final unitPrice = _formatPrice(price);
     final total = _formatPrice(price * material.quantity);
-    return '$base · $unitPrice ₽/${material.unit} · $total ₽';
+    return '$base · $unitPrice Br/${material.unit} · $total Br';
   }
 
   String _formatPrice(double v) {
