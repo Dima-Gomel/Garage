@@ -6,6 +6,7 @@ import 'data/project_repository.dart';
 import 'data/journal_repository.dart';
 import 'data/material_repository.dart';
 import 'data/link_repository.dart';
+import 'data/backup_service.dart';
 import 'screens/projects_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -23,6 +24,7 @@ Future<void> main() async {
           create: (_) => MaterialRepository(database),
         ),
         Provider<LinkRepository>(create: (_) => LinkRepository(database)),
+        Provider<BackupService>(create: (_) => BackupService(database)),
       ],
       child: const GarageApp(),
     ),
